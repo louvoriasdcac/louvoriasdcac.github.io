@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ministério de Louvor</title>
+<meta name="description" content="Escala, cifras e repertório do ministério de louvor.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a1d4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Louvor CAC">
+<style>
+html,body{margin:0;height:100%;background:#3a1d4d;overflow:hidden}
+#site{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom)}
+iframe{display:block;width:100%;height:100%;border:0;opacity:0}
+iframe.ok{opacity:1}
+#espera{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;color:#fff;font:17px/1.5 system-ui,sans-serif;text-align:center}
+#espera img{width:96px;height:96px;border-radius:22px}
+#espera p{margin:0;max-width:32ch}
+#espera a{color:#fff;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="espera" role="status"><img src="icone-192.png" alt=""><p id="msg">Abrindo…</p><a id="direto" target="_blank" rel="noopener" hidden>Abrir pelo link do Google</a></div>
+<div id="site"></div>
+<script>
+// O endereço do site fica no arquivo link.txt. Não é preciso mexer aqui.
+const $=id=>document.getElementById(id);
+(async()=>{
+  let txt;
+  try{
+    const r=await fetch('link.txt',{cache:'no-cache'});
+    if(!r.ok)throw new Error(r.status);
+    txt=await r.text();
+  }catch(e){
+    $('msg').textContent='Não consegui abrir. Confira a internet e tente de novo.';
+    return;
+  }
+  const m=txt.match(/https:\/\/script\.google\.com\/(?:a\/)?(?:macros\/)[^\s"'<>]*?\/exec/);
+  if(!m){$('msg').textContent='Falta colocar no arquivo link.txt o link do site, aquele que termina em /exec.';return}
+  // Tira o /u/1/ que o Google acrescenta quando a pessoa tem mais de uma conta: com ele, o link só abre para quem copiou.
+  const url=m[0].replace(/\/macros\/u\/\d+\//,'/macros/');
+  const f=document.createElement('iframe');
+  f.title='Ministério de Louvor';
+  f.allow='fullscreen *; clipboard-write *; screen-wake-lock *; autoplay *';
+  f.src=url;
+  $('direto').href=url;
+  const demora=setTimeout(()=>{$('msg').textContent='Está demorando mais que o normal…';$('direto').hidden=false},15000);
+  f.addEventListener('load',()=>{clearTimeout(demora);f.classList.add('ok');$('espera').hidden=true});
+  $('site').append(f);
+})();
+</script>
+</body>
+</html>
